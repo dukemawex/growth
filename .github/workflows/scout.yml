@@ -1,0 +1,29 @@
+name: Growth Scout
+on:
+  schedule:
+    - cron: "0 8 * * *"    # daily 08:00 UTC = 09:00 Africa/Lagos
+    - cron: "0 8 * * 1"    # weekly deep cycle Monday
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run cycle
+        env:
+          NIMBLE_API_KEY: ${{ secrets.NIMBLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SEND_ENABLED: ${{ vars.SEND_ENABLED }}
+          OR_MODEL_REASON: ${{ vars.OR_MODEL_REASON }}
+          OR_MODEL_DRAFT: ${{ vars.OR_MODEL_DRAFT }}
+          OR_MODEL_FAST: ${{ vars.OR_MODEL_FAST }}
+        run: |
+          CYCLE=daily
+          if [ "$(date -u +%u)" = "1" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then CYCLE=weekly; fi
+          python scripts/growth_scout.py --cycle $CYCLE

@@ -1,0 +1,22 @@
+startup:
+  name: "TUS-E / MyRabbAI"
+  one_liner: "AI-powered LMS for WAEC/NECO/JAMB exam prep, plus a deep-focus coworking hub."
+  website: "https://myrabbai.tus-e.com"
+  icp: "Private secondary schools and exam-prep centres in Nigeria prepping WAEC/NECO/JAMB; EdTech accelerators and grant bodies; potential distribution partners."
+  target_categories:
+    - partnerships
+    - grants
+    - competitor_gaps
+    - distribution
+  competitors:
+    - "uLesson"
+    - "PrepClass"
+    - "Roducate"
+  sender:
+    name: "Duke Emmanuel Effiom"
+    title: "Head of Market Research and Growth · The Upskill Space (TUS-E)"
+    email_from: "translyinc@gmail.com"
+    link: "https://myrabbai.tus-e.com"
+  recipients:
+    - "ikenna.ezeibe@gmail.com"
+    - "dukewhiz@gmail.com"
