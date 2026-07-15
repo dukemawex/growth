@@ -12,6 +12,10 @@ def run_cycle(cycle="daily", dry_run=False, cfg_path="config.yaml"):
     cfg = config.load_config(cfg_path)
     con = db.connect()
 
+    # Send drafts approved via the dashboard since last cycle (Tier 1 -> approved)
+    if not dry_run:
+        _send_approved(con, cfg)
+
     if dry_run:
         opps = _stub_opps()
     else:
@@ -78,3 +82,23 @@ if __name__ == "__main__":
     p.add_argument("--config", default="config.yaml")
     a = p.parse_args()
     run_cycle(a.cycle, a.dry_run, a.config)
+
+
+def _send_approved(con, cfg):
+    try:
+        rows = con.con.execute(
+            "SELECT a.opp_id, d.subject, d.body FROM approvals a "
+            "JOIN drafts d ON d.opp_id=a.opp_id WHERE a.status='approved'"
+        ).fetchall()
+    except Exception as e:
+        print("[approved] query failed:", e); return
+    for r in rows:
+        oid = r[0]; subject = r[1]; body = r[2]
+        for to in cfg["startup"]["recipients"][:1]:
+            try:
+                mailer.send_html(to, subject, body, cfg["startup"]["sender"]["name"], cfg["startup"]["sender"]["email_from"])
+                db.log_sent(con, oid, to, subject, "1")
+                con.set_approval(oid, "sent")
+                print(f"[approved] sent {oid} -> {to}")
+            except Exception as e:
+                print(f"[approved] send failed {oid}: {e}")

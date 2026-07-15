@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .env
 growthscout.db
+dashboard/node_modules/
+dashboard/.next/
