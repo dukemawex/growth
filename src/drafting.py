@@ -21,6 +21,15 @@ def draft_outreach(opp, score, cfg, kind):
         "Write it. JSON only."
     )
     d = llm.chat_json("draft", [{"role": "user", "content": user}], system=SYS, max_tokens=600)
-    d.setdefault("subject", f"{cfg['startup']['name']} x {opp['title'][:40]}")
-    d.setdefault("body", "")
-    return d
+    if not isinstance(d, dict):
+        raise ValueError("draft response must be a JSON object")
+    subject = d.get("subject")
+    body = d.get("body")
+    if not isinstance(subject, str) or not subject.strip() or "\r" in subject or "\n" in subject:
+        raise ValueError("draft subject must be a non-empty single line")
+    if not isinstance(body, str) or not body.strip():
+        raise ValueError("draft body must not be empty")
+    body = body.strip()
+    if sig not in body:
+        body = f"{body}\n\n{sig}"
+    return {"subject": subject.strip(), "body": body}
