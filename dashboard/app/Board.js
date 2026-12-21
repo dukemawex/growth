@@ -14,10 +14,15 @@ export default function Board({ opps, sent }) {
   async function act(id, status) {
     setState(s => ({ ...s, [id]: 'working' }));
     try {
+      const payload = {
+        opp_id: id,
+        status: status,
+        recipient: recipients[id] || '',
+      };
       const r = await fetch('/api/approve', {
         method: 'POST',
         headers: { 'Content-Type':'application/json', 'x-approve-token':token },
-        body: JSON.stringify({ opp_id:id, status, recipient:recipients[id] || '' }),
+        body: JSON.stringify(payload),
       });
       const data = await r.json().catch(() => ({}));
       setState(s => ({ ...s, [id]: r.ok ? status : (data.error || 'request failed') }));
