@@ -2,8 +2,16 @@ name: Growth Scout
 on:
   schedule:
     - cron: "0 8 * * *"    # daily 08:00 UTC = 09:00 Africa/Lagos
-    - cron: "0 8 * * 1"    # weekly deep cycle Monday
   workflow_dispatch:
+
+# Sending is sequentially idempotent, not distributed exactly-once. Never overlap workers.
+concurrency:
+  group: growth-scout-live-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -13,8 +21,20 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: Require production configuration
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NIMBLE_API_KEY: ${{ secrets.NIMBLE_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          for name in DATABASE_URL NIMBLE_API_KEY OPENROUTER_API_KEY GMAIL_USER GMAIL_APP_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "Missing required secret: $name"; exit 1; fi
+          done
       - name: Run cycle
         env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NIMBLE_API_KEY: ${{ secrets.NIMBLE_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
@@ -26,4 +46,4 @@ jobs:
         run: |
           CYCLE=daily
           if [ "$(date -u +%u)" = "1" ] && [ "$GITHUB_EVENT_NAME" = "schedule" ]; then CYCLE=weekly; fi
-          python scripts/growth_scout.py --cycle $CYCLE
+          python scripts/growth_scout.py --cycle "$CYCLE"
