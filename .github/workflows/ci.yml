@@ -21,8 +21,11 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Offline dry run
         run: python scripts/growth_scout.py --dry-run
-      - name: Dashboard build
+      - name: Install dashboard dependencies
         working-directory: dashboard
-        run: |
-          npm ci
-          npm run build
+        run: npm ci
+      - name: Build dashboard
+        working-directory: dashboard
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
