@@ -30,7 +30,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
         run: |
           set +e
-          npm run build > build.log 2>&1
+          npm run build -- --debug > build.log 2>&1
           status=$?
           cat build.log
           if [ "$status" -ne 0 ]; then
